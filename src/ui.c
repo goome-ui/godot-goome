@@ -987,6 +987,49 @@ static void w_image_button(void *inst, gd_args *a, gd_var *ret)
     rb(ret, r);
 }
 
+static void w_drag_source(void *inst, gd_args *a, gd_var *ret)
+{
+    UI;
+    int r;
+    if (gd_is(a->v[1], T_BYTES)) {
+        gd_packed raw;
+        gd_var copy;
+        gd.to[T_BYTES](&raw, (GDExtensionVariantPtr)a->v[1]);
+        gd.copy(&copy, a->v[1]);
+        int n = int_of(&copy, "size");
+        uint8_t *p = n > 0 ? gd.bytes_at(&raw, 0) : NULL;
+        r = goome_ui_drag_source(u, S(0), p, p ? n : 0);
+        gd.dtor[T_BYTES](&raw);
+        gd.destroy(&copy);
+    } else {
+        char *text = gd_as_cstr(a->v[1]);
+        r = goome_ui_drag_source(u, S(0), text, text ? (int)strlen(text) : 0);
+        free(text);
+    }
+    rb(ret, r);
+}
+
+static void w_drop_target(void *inst, gd_args *a, gd_var *ret)
+{
+    UI;
+    int cap = I(2) > 0 ? I(2) : 1;
+    uint8_t *buf = malloc((size_t)cap + 1);
+    if (!buf) return;
+    int n = goome_ui_drop_target(u, S(0), buf, cap);
+    if (n > 0) {
+        gd.destroy(ret);
+        if (B(1)) {
+            buf[n] = 0;
+            gd_var_cstr(ret, (char *)buf);
+        } else {
+            uint8_t *dst;
+            gd_bytes_var(ret, n, &dst);
+            if (dst) memcpy(dst, buf, (size_t)n);
+        }
+    }
+    free(buf);
+}
+
 static goome_skin *skin_of(goome_theme *t, int kind)
 {
     switch (kind) {
@@ -1608,6 +1651,8 @@ static gd_method methods[] = {
     M("progress", w_progress, T_VOID, FLT("fraction"), STRD("text", "")),
     M("color", w_color, T_COLOR, STR("label"), ARG("color", T_COLOR)),
     M("tooltip", w_tooltip, T_VOID, STR("text")),
+    M("drag_source", w_drag_source, T_BOOL, STR("type"), ARG("data", T_NIL)),
+    M("drop_target", w_drop_target, T_NIL, STR("type"), BOOLD("as_text", "false"), INTD("max_size", "65536")),
     M0("hovered", w_hovered, T_BOOL),
     M0("focused", w_focused, T_BOOL),
     M0("set_focus", w_set_focus, T_VOID),

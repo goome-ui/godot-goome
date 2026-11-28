@@ -295,6 +295,48 @@ func custom_widgets() -> void:
 	await frames(2)
 	check(view.picture_clicks == 1, "clicking away left it alone")
 
+	var st: Dictionary = view.source_text
+	var tt: Dictionary = view.target_text
+	var from := Vector2(st.x + 45, st.y + 15)
+	var to := Vector2(tt.x + 45, tt.y + 15)
+	press(from, true)
+	await frames(2)
+	for i in 6:
+		move(from.lerp(to, (i + 1) / 6.0))
+		await frames(2)
+	check(view.carrying, "drag_source says its being dragged")
+	check(view.got_text == null, "nothing dropped while the mouse is still down")
+	press(to, false)
+	await frames(3)
+	check(view.got_text is String and view.got_text == "hello there", "drop_target gave back the String (%s)" % [view.got_text])
+	check(view.got_bytes == null and view.got_wrong == null, "other types didnt take that drop")
+	await frames(3)
+	check(not view.carrying, "dragging stopped after the drop")
+
+	var sb: Dictionary = view.source_bytes
+	var tb: Dictionary = view.target_bytes
+	from = Vector2(sb.x + 45, sb.y + 15)
+	to = Vector2(tb.x + 45, tb.y + 15)
+	press(from, true)
+	await frames(2)
+	for i in 6:
+		move(from.lerp(to, (i + 1) / 6.0))
+		await frames(2)
+	press(to, false)
+	await frames(3)
+	check(view.got_bytes is PackedByteArray and view.got_bytes == PackedByteArray([1, 2, 3, 0, 255]), "drop_target gave back the PackedByteArray (%s)" % [view.got_bytes])
+
+	var off_from := Vector2(st.x + 45, st.y + 15)
+	view.got_text = null
+	press(off_from, true)
+	await frames(2)
+	for i in 6:
+		move(off_from.lerp(away, (i + 1) / 6.0))
+		await frames(2)
+	press(away, false)
+	await frames(3)
+	check(view.got_text == null, "dropping next to the target gave nothing")
+
 	var kb: Dictionary = view.knob
 	click(Vector2(kb.x + 30, kb.y + 30))
 	await frames(3)

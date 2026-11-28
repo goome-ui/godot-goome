@@ -26,6 +26,14 @@ var pic_tint := {}
 var picture_clicks := 0
 var marker := {}
 var gap := 0.0
+var source_text := {}
+var target_text := {}
+var source_bytes := {}
+var target_bytes := {}
+var carrying := false
+var got_text = null
+var got_bytes = null
+var got_wrong = null
 
 
 func _ready() -> void:
@@ -125,6 +133,30 @@ func _goome_frame(ui: GoomeUI) -> void:
 		if ui.image_button("picture", skin, 30, 30):
 			picture_clicks += 1
 	ui.window_end()
+
+	ui.pos(300, 300)
+	source_text = ui.custom("source_text", 90, 30)
+	ui.draw_rect(source_text.rect, Color(0.8, 0.5, 0.1), 6.0)
+	carrying = ui.drag_source("note", "hello there")
+	ui.pos(300, 350)
+	target_text = ui.custom("target_text", 90, 30)
+	ui.draw_rect(target_text.rect, Color(0.1, 0.4, 0.4), 6.0)
+	var text = ui.drop_target("note", true)
+	if text != null:
+		got_text = text
+	ui.pos(450, 300)
+	source_bytes = ui.custom("source_bytes", 90, 30)
+	ui.draw_rect(source_bytes.rect, Color(0.5, 0.1, 0.8), 6.0)
+	ui.drag_source("blob", PackedByteArray([1, 2, 3, 0, 255]))
+	ui.pos(450, 350)
+	target_bytes = ui.custom("target_bytes", 90, 30)
+	ui.draw_rect(target_bytes.rect, Color(0.1, 0.4, 0.8), 6.0)
+	var blob = ui.drop_target("blob")
+	if blob != null:
+		got_bytes = blob
+	var wrong = ui.drop_target("other")
+	if wrong != null:
+		got_wrong = wrong
 
 	if leave_pushed:
 		ui.push_color(GoomeUI.S_INPUT_BG, Color(0, 0, 1))
