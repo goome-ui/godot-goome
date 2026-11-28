@@ -973,6 +973,20 @@ static const goome_bitmap *bitmap_of(gd_ui *ui, const gd_var *v)
     return a && a->bm.px ? &a->bm : NULL;
 }
 
+static void w_image(void *inst, gd_args *a, gd_var *ret)
+{
+    UI;
+    goome_ui_image(u, bitmap_of(ui, a->v[0]), F(1), F(2), F(3));
+}
+
+static void w_image_button(void *inst, gd_args *a, gd_var *ret)
+{
+    UI;
+    int r = goome_ui_image_button(u, S(0), bitmap_of(ui, a->v[1]), F(2), F(3));
+    ui->changed = r;
+    rb(ret, r);
+}
+
 static goome_skin *skin_of(goome_theme *t, int kind)
 {
     switch (kind) {
@@ -1565,6 +1579,8 @@ static gd_method methods[] = {
     M("heading", text_heading, T_VOID, STR("text")),
     M("wrapped", text_wrapped, T_VOID, STR("text")),
     M("button", w_button, T_BOOL, STR("label")),
+    M("image", w_image, T_VOID, ARG("image", T_NIL), FLTD("width", "0"), FLTD("height", "0"), FLTD("radius", "0")),
+    M("image_button", w_image_button, T_BOOL, STR("id"), ARG("image", T_NIL), FLTD("width", "0"), FLTD("height", "0")),
     M("checkbox", w_checkbox, T_BOOL, STR("label"), BOOL("value")),
     M("toggle", w_toggle, T_BOOL, STR("label"), BOOL("value")),
     M("radio", w_radio, T_INT, STR("label"), INT("value"), INT("option")),

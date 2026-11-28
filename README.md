@@ -139,6 +139,7 @@ Everything on <code>GoomeUI</code>, the thing you get in <code>_goome_frame(ui)<
 |:--|:--|
 | `window(title, rect, flags)` / `window_end()` | a window. `rect` is only the start spot and size (h 0 = fit the content). Always call `window_end`, even when it returned false. `get_window_rect`, `set_window_rect`, `is_window_open`, `set_window_open` save and restore the layout |
 | `button` `checkbox` `toggle` `radio` | `if ui.button("Hi"):`, `on = ui.checkbox("On", on)`, `mode = ui.radio("Big", mode, 2)` |
+| `image(image, width, height, radius)` / `image_button(id, image, width, height)` | a picture and a clickable one. `image` is a Texture2D, an Image or a `res://` path, 0 as width or height keeps the ratio. `image_button` gives back true when clicked |
 | `slider` `slider_int` `drag_float` `drag_int` `number` | number widgets, they give back the new value |
 | `input(label, text, max_length)` / `text_edit(id, text, height, flags)` | one line and multiline text, with `GoomeUI.EDIT_*` flags |
 | `input_ex(label, text, max_length, flags, hint)` / `password(label, text, max_length, hint)` | input with extras. `hint` is the grey text while its empty, flags are `GoomeUI.INPUT_PASSWORD`, `INPUT_READONLY`, `INPUT_NUMBER`, `INPUT_NO_SELECT_ON_FOCUS` and `INPUT_ENTER_RETURNS`. `entered()` is true when enter got hit, `password` turns that on for you |

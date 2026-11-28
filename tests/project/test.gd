@@ -272,6 +272,20 @@ func custom_widgets() -> void:
 	check(view.x_moved.distance_to(Vector2(30, 0)) < 0.01, "DRAG_X alone only moves sideways (%s)" % view.x_moved)
 	check(view.x_drag.y == 0 and absf(view.x_drag.x - 30) < 0.01, "and drag_y stays 0 (%s)" % view.x_drag)
 
+	var pimg: Image = plain
+	var mk: Dictionary = view.marker
+	var img_at := Vector2(mk.x + 1 + view.gap, mk.y)
+	check(red(pimg.get_pixel(int(img_at.x) + 20, int(img_at.y) + 15)), "image drew the Image where the layout put it")
+	var pb := Vector2(img_at.x + 40 + view.gap + 21, mk.y + 15)
+	check(red(pimg.get_pixel(int(pb.x), int(pb.y))), "image_button shows the Image")
+	check(view.picture_clicks == 0, "no image_button click yet")
+	click(pb)
+	await frames(3)
+	check(view.picture_clicks == 1, "image_button click reached gdscript (%d)" % view.picture_clicks)
+	click(away)
+	await frames(2)
+	check(view.picture_clicks == 1, "clicking away left it alone")
+
 	var kb: Dictionary = view.knob
 	click(Vector2(kb.x + 30, kb.y + 30))
 	await frames(3)

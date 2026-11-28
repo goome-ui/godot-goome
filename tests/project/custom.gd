@@ -20,6 +20,9 @@ var fresh := PackedFloat64Array()
 var text_width := 0.0
 var text_box := Vector2.ZERO
 var skin := Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
+var picture_clicks := 0
+var marker := {}
+var gap := 0.0
 
 
 func _ready() -> void:
@@ -100,6 +103,16 @@ func _goome_frame(ui: GoomeUI) -> void:
 	text_width = ui.draw_text(area.rect.position + Vector2(10, 10), "hello", Color.WHITE)
 	text_box = ui.text_size("hello")
 	ui.pop_clip()
+
+	if ui.window("Pictures", Rect2(300, 400, 230, 0), 0):
+		marker = ui.custom("marker", 1, 1, GoomeUI.ITEM_NO_HIT)
+		gap = ui.theme_get("gap")
+		ui.same_line()
+		ui.image(skin, 40, 30, 0)
+		ui.same_line()
+		if ui.image_button("picture", skin, 30, 30):
+			picture_clicks += 1
+	ui.window_end()
 
 	if leave_pushed:
 		ui.push_color(GoomeUI.S_INPUT_BG, Color(0, 0, 1))
