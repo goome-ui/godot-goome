@@ -64,6 +64,16 @@ func _goome_frame(ui: GoomeUI) -> void:
 Put that script on a <code>GoomeView</code> that fills the screen (anchors Full Rect, under a CanvasLayer if your game has a camera) and that's it.
 </p>
 
+<h3 align="center">📸 What It Looks Like 📸</h3>
+
+<p align="center">
+These shots are from c-goome's test backend, its the same ui kit the <code>GoomeView</code> draws, just not inside Godot.<br> <br>
+  <img src="docs/screenshots/widgets_table.png" alt="a sortable table with badges" width="600"><br> <br>
+  <img src="docs/screenshots/skinned.png" alt="a light purple app where every arrow, check, knob, tab and title bar is a png" width="600"><br> <br>
+  <img src="docs/screenshots/custom.png" alt="knobs, a timeline, a node graph and buttons in different shapes" width="600"><br> <br>
+  <img src="docs/screenshots/anything.png" alt="the same widgets as a green terminal, a soft round phone style, a game hud and a tiny dark pro tool" width="600">
+</p>
+
 <details>
 <summary align="center"><b>⬇️ Get It ⬇️</b></summary>
 
