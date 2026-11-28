@@ -159,6 +159,7 @@ Everything on <code>GoomeUI</code>, the thing you get in <code>_goome_frame(ui)<
 | `app_begin(title, flags)` / `app_end()` | a root panel filling the whole view, for full screen tools |
 | `toast(text, ms)` / `statusbar(text)` | little popups and the status line |
 | `tooltip` `hovered` `focused` `set_focus` `push_id` `pop_id` | for the widget right before it, and ids for loops |
+| `draw_image(image, rect, tint, radius)` | inside `custom()`, draws a Texture2D, an Image or a path in `rect`, `tint` is white by default |
 | `changed()` | if the last widget changed its value this frame |
 | `theme_dark()` `theme_light()` `theme_set(name, value)` `theme_get(name)` | `ui.theme_set("accent", Color.ORANGE)`, `ui.theme_set("radius", 4.0)`. Names are the goome_theme fields: bg, panel, border, text, text_dim, accent, accent_text, hover, active, input_bg, shadow, radius, pad, gap, border_width, font_size, shadow_blur and anim_ms, the <a href="https://goome.wtf/docs/">docs</a> have the rest |
 

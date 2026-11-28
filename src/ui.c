@@ -1357,6 +1357,15 @@ static void d_rect(void *inst, gd_args *a, gd_var *ret)
     else goome_draw_rrect(c, r.x, r.y, r.w, r.h, radii_of(a->v[2]), col(a, 1));
 }
 
+static void d_image(void *inst, gd_args *a, gd_var *ret)
+{
+    DRAW;
+    const goome_bitmap *bm = bitmap_of(ui, a->v[0]);
+    if (!bm) return;
+    gd_rect2 r = box(a, 1);
+    goome_draw_bitmap(c, bm, r.x, r.y, r.w, r.h, radii_of(a->v[3]), argb_of(gd_as_color(a->v[2])));
+}
+
 static void d_outline(void *inst, gd_args *a, gd_var *ret)
 {
     DRAW;
@@ -1686,6 +1695,7 @@ static gd_method methods[] = {
     M("store", w_store, T_DOUBLES, STR("id"), INT("count")),
     M("store_set", w_store_set, T_VOID, STR("id"), ARG("values", T_DOUBLES)),
     M("draw_rect", d_rect, T_VOID, ARG("rect", T_RECT2), ARG("color", T_COLOR), ARGD("radius", T_NIL, "")),
+    M("draw_image", d_image, T_VOID, ARG("image", T_NIL), ARG("rect", T_RECT2), ARGD("tint", T_COLOR, "1,1,1,1"), ARGD("radius", T_NIL, "")),
     M("draw_outline", d_outline, T_VOID, ARG("rect", T_RECT2), ARG("color", T_COLOR), FLTD("width", "1"), ARGD("radius", T_NIL, "")),
     M("draw_gradient", d_gradient, T_VOID, ARG("rect", T_RECT2), ARG("from", T_COLOR), ARG("to", T_COLOR), ARGD("radius", T_NIL, ""), BOOLD("sideways", "false")),
     M("draw_shadow", d_shadow, T_VOID, ARG("rect", T_RECT2), ARG("color", T_COLOR), FLTD("radius", "0"), FLTD("blur", "8")),

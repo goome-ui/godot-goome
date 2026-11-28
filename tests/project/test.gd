@@ -272,7 +272,16 @@ func custom_widgets() -> void:
 	check(view.x_moved.distance_to(Vector2(30, 0)) < 0.01, "DRAG_X alone only moves sideways (%s)" % view.x_moved)
 	check(view.x_drag.y == 0 and absf(view.x_drag.x - 30) < 0.01, "and drag_y stays 0 (%s)" % view.x_drag)
 
+	var pp: Dictionary = view.pic_plain
+	var pr: Dictionary = view.pic_round
+	var pt: Dictionary = view.pic_tint
 	var pimg: Image = plain
+	var pic_c := Vector2i(int(pp.x) + 20, int(pp.y) + 15)
+	check(red(pimg.get_pixel(pic_c.x, pic_c.y)) and red(pimg.get_pixel(int(pp.x), int(pp.y))), "draw_image filled the box with the Image")
+	check(pimg.get_pixel(int(pp.x) + 40, int(pp.y) + 15).a < 0.1, "and stayed inside it")
+	check(red(pimg.get_pixel(int(pr.x) + 20, int(pr.y) + 15)) and pimg.get_pixel(int(pr.x), int(pr.y)).a < 0.1, "a radius rounds the corners of draw_image")
+	var tinted := pimg.get_pixel(int(pt.x) + 20, int(pt.y) + 15)
+	check(tinted.r < 0.1 and tinted.g < 0.1 and tinted.a > 0.9, "the tint multiplies the pixels (%s)" % tinted)
 	var mk: Dictionary = view.marker
 	var img_at := Vector2(mk.x + 1 + view.gap, mk.y)
 	check(red(pimg.get_pixel(int(img_at.x) + 20, int(img_at.y) + 15)), "image drew the Image where the layout put it")
