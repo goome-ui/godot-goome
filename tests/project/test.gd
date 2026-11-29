@@ -477,7 +477,7 @@ func input_run(flags: int, text: String, hint: String, focus: bool, keys: Array)
 
 func anything() -> void:
 	check(GoomeUI.S_FOCUS == 18 and GoomeUI.S_DIM == 27 and GoomeUI.S_CHECK_SIZE == 28 and GoomeUI.S_TOAST_FADE_MS == 71, "new style constants match goome.h")
-	check(GoomeUI.PRESET_ROSE == 6 and GoomeUI.INPUT_ENTER_RETURNS == 16 and GoomeUI.ACT_DOC_END == 11 and GoomeUI.CUR_CUSTOM_XY == 11 and GoomeUI.EASE_BACK == 4 and GoomeUI.ALIGN_RIGHT == 3, "preset, input, action, cursor, ease and align constants match goome.h")
+	check(GoomeUI.PRESET_ROSE == 6 and GoomeUI.PRESET_SKY == 7 and GoomeUI.PRESET_COUNT == 8 and GoomeUI.INPUT_ENTER_RETURNS == 16 and GoomeUI.ACT_DOC_END == 11 and GoomeUI.CUR_CUSTOM_XY == 11 and GoomeUI.EASE_BACK == 4 and GoomeUI.ALIGN_RIGHT == 3, "preset, input, action, cursor, ease and align constants match goome.h")
 	var v := await fresh_any("kit")
 	var ui: GoomeUI = v.get_ui()
 	await frames(8)
@@ -493,6 +493,11 @@ func anything() -> void:
 		var h := argb_fnv(v.get_image())
 		got.append(h)
 		all = ((all ^ h.hex_to_int()) * 16777619) & 0xFFFFFFFF
+	v.preset = GoomeUI.PRESET_SKY
+	await frames(8)
+	var sky := argb_fnv(v.get_image())
+	check(not got.has(sky), "sky renders differently from every other preset (%s)" % sky)
+	check(not ui.theme_preset(GoomeUI.PRESET_COUNT), "the preset count is not a preset")
 	v.preset = -1
 	for i in 4:
 		v.make = i

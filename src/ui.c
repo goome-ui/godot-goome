@@ -1904,6 +1904,8 @@ static const gd_const consts[] = {
     {GOOME_PRESET_MINT, "PRESET_MINT", "Preset"},
     {GOOME_PRESET_HIGH_CONTRAST, "PRESET_HIGH_CONTRAST", "Preset"},
     {GOOME_PRESET_ROSE, "PRESET_ROSE", "Preset"},
+    {GOOME_PRESET_SKY, "PRESET_SKY", "Preset"},
+    {GOOME_PRESET_COUNT, "PRESET_COUNT", "Preset"},
     {GOOME_INPUT_PASSWORD, "INPUT_PASSWORD", "InputFlags"},
     {GOOME_INPUT_READONLY, "INPUT_READONLY", "InputFlags"},
     {GOOME_INPUT_NUMBER, "INPUT_NUMBER", "InputFlags"},
