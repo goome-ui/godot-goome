@@ -64,6 +64,16 @@ func _goome_frame(ui: GoomeUI) -> void:
 Put that script on a <code>GoomeView</code> that fills the screen (anchors Full Rect, under a CanvasLayer if your game has a camera) and that's it.
 </p>
 
+<h3 align="center">📸 What It Looks Like 📸</h3>
+
+<p align="center">
+These shots are from c-goome's test backend, its the same ui kit the <code>GoomeView</code> draws, just not inside Godot.<br> <br>
+  <img src="docs/screenshots/widgets_table.png" alt="a sortable table with badges" width="600"><br> <br>
+  <img src="docs/screenshots/skinned.png" alt="a light purple app where every arrow, check, knob, tab and title bar is a png" width="600"><br> <br>
+  <img src="docs/screenshots/custom.png" alt="knobs, a timeline, a node graph and buttons in different shapes" width="600"><br> <br>
+  <img src="docs/screenshots/anything.png" alt="the same widgets as a green terminal, a soft round phone style, a game hud and a tiny dark pro tool" width="600">
+</p>
+
 <details>
 <summary align="center"><b>⬇️ Get It ⬇️</b></summary>
 
@@ -139,6 +149,7 @@ Everything on <code>GoomeUI</code>, the thing you get in <code>_goome_frame(ui)<
 |:--|:--|
 | `window(title, rect, flags)` / `window_end()` | a window. `rect` is only the start spot and size (h 0 = fit the content). Always call `window_end`, even when it returned false. `get_window_rect`, `set_window_rect`, `is_window_open`, `set_window_open` save and restore the layout |
 | `button` `checkbox` `toggle` `radio` | `if ui.button("Hi"):`, `on = ui.checkbox("On", on)`, `mode = ui.radio("Big", mode, 2)` |
+| `image(image, width, height, radius)` / `image_button(id, image, width, height)` | a picture and a clickable one. `image` is a Texture2D, an Image or a `res://` path, 0 as width or height keeps the ratio. `image_button` gives back true when clicked |
 | `slider` `slider_int` `drag_float` `drag_int` `number` | number widgets, they give back the new value |
 | `input(label, text, max_length)` / `text_edit(id, text, height, flags)` | one line and multiline text, with `GoomeUI.EDIT_*` flags |
 | `input_ex(label, text, max_length, flags, hint)` / `password(label, text, max_length, hint)` | input with extras. `hint` is the grey text while its empty, flags are `GoomeUI.INPUT_PASSWORD`, `INPUT_READONLY`, `INPUT_NUMBER`, `INPUT_NO_SELECT_ON_FOCUS` and `INPUT_ENTER_RETURNS`. `entered()` is true when enter got hit, `password` turns that on for you |
@@ -158,6 +169,8 @@ Everything on <code>GoomeUI</code>, the thing you get in <code>_goome_frame(ui)<
 | `app_begin(title, flags)` / `app_end()` | a root panel filling the whole view, for full screen tools |
 | `toast(text, ms)` / `statusbar(text)` | little popups and the status line |
 | `tooltip` `hovered` `focused` `set_focus` `push_id` `pop_id` | for the widget right before it, and ids for loops |
+| `drag_source(type, data)` / `drop_target(type, as_text, max_size)` | drag and drop between widgets, both go on the widget right before them. `data` is a String or a PackedByteArray, `drag_source` says if its being dragged. `drop_target` gives back null, and on the frame you let go over it a PackedByteArray (a String with `as_text` on) |
+| `draw_image(image, rect, tint, radius)` | inside `custom()`, draws a Texture2D, an Image or a path in `rect`, `tint` is white by default |
 | `changed()` | if the last widget changed its value this frame |
 | `theme_dark()` `theme_light()` `theme_set(name, value)` `theme_get(name)` | `ui.theme_set("accent", Color.ORANGE)`, `ui.theme_set("radius", 4.0)`. Names are the goome_theme fields: bg, panel, border, text, text_dim, accent, accent_text, hover, active, input_bg, shadow, radius, pad, gap, border_width, font_size, shadow_blur and anim_ms, the <a href="https://goome.wtf/docs/">docs</a> have the rest |
 

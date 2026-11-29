@@ -145,11 +145,31 @@ static void w_radio(void *inst, gd_args *a, gd_var *ret)
     ri(ret, v);
 }
 
+static const char *num_format(const char *s)
+{
+    int n = 0;
+    for (const char *p = s; p && *p; p++) {
+        if (*p != '%') continue;
+        p++;
+        if (*p == '%') continue;
+        while (*p && strchr("-+ #0", *p)) p++;
+        while (*p >= '0' && *p <= '9') p++;
+        if (*p == '.')
+            do p++;
+            while (*p >= '0' && *p <= '9');
+        if (!*p || !strchr("eEfFgGaA", *p) || n++) {
+            gd_err("goome: the format has to be for one float like \"%.2f\", using the default");
+            return NULL;
+        }
+    }
+    return s;
+}
+
 static void w_slider(void *inst, gd_args *a, gd_var *ret)
 {
     UI;
     double v = F(1);
-    ui->changed = goome_ui_slider(u, S(0), &v, F(2), F(3), OPT(4)) != 0;
+    ui->changed = goome_ui_slider(u, S(0), &v, F(2), F(3), num_format(OPT(4))) != 0;
     rf(ret, v);
 }
 
@@ -584,7 +604,7 @@ static void w_drag_float(void *inst, gd_args *a, gd_var *ret)
 {
     UI;
     double v = F(1);
-    ui->changed = goome_ui_drag_float(u, S(0), &v, F(2), F(3), F(4), OPT(5)) != 0;
+    ui->changed = goome_ui_drag_float(u, S(0), &v, F(2), F(3), F(4), num_format(OPT(5))) != 0;
     rf(ret, v);
 }
 
@@ -600,7 +620,7 @@ static void w_number(void *inst, gd_args *a, gd_var *ret)
 {
     UI;
     double v = F(1);
-    ui->changed = goome_ui_number(u, S(0), &v, F(2), OPT(3)) != 0;
+    ui->changed = goome_ui_number(u, S(0), &v, F(2), num_format(OPT(3))) != 0;
     rf(ret, v);
 }
 
@@ -933,7 +953,8 @@ static const goome_bitmap *bitmap_of(gd_ui *ui, const gd_var *v)
             gd_call(&copy, "get_data", &data, 0);
             gd_packed raw;
             gd.to[T_BYTES](&raw, &data);
-            uint8_t *p = gd.bytes_at(&raw, 0);
+            uint8_t *p = int_of(&data, "size") / 4 / w >= h ? gd.bytes_at(&raw, 0) : NULL;
+            if (!p) gd_err("goome: cant read the pixels of that image, a compressed one has to be decompressed first");
             uint32_t *argb = p ? malloc((size_t)w * h * 4) : NULL;
             for (int i = 0; argb && i < w * h; i++) argb[i] = (uint32_t)p[i * 4 + 3] << 24 | (uint32_t)p[i * 4] << 16 | (uint32_t)p[i * 4 + 1] << 8 | p[i * 4 + 2];
             if (argb) goome_bitmap_from_argb(argb, w, h, &a->bm);
@@ -950,6 +971,63 @@ static const goome_bitmap *bitmap_of(gd_ui *ui, const gd_var *v)
     gd.destroy(&img);
     gd.destroy(&loaded);
     return a && a->bm.px ? &a->bm : NULL;
+}
+
+static void w_image(void *inst, gd_args *a, gd_var *ret)
+{
+    UI;
+    goome_ui_image(u, bitmap_of(ui, a->v[0]), F(1), F(2), F(3));
+}
+
+static void w_image_button(void *inst, gd_args *a, gd_var *ret)
+{
+    UI;
+    int r = goome_ui_image_button(u, S(0), bitmap_of(ui, a->v[1]), F(2), F(3));
+    ui->changed = r;
+    rb(ret, r);
+}
+
+static void w_drag_source(void *inst, gd_args *a, gd_var *ret)
+{
+    UI;
+    int r;
+    if (gd_is(a->v[1], T_BYTES)) {
+        gd_packed raw;
+        gd_var copy;
+        gd.to[T_BYTES](&raw, (GDExtensionVariantPtr)a->v[1]);
+        gd.copy(&copy, a->v[1]);
+        int n = int_of(&copy, "size");
+        uint8_t *p = n > 0 ? gd.bytes_at(&raw, 0) : NULL;
+        r = goome_ui_drag_source(u, S(0), p, p ? n : 0);
+        gd.dtor[T_BYTES](&raw);
+        gd.destroy(&copy);
+    } else {
+        char *text = gd_as_cstr(a->v[1]);
+        r = goome_ui_drag_source(u, S(0), text, text ? (int)strlen(text) : 0);
+        free(text);
+    }
+    rb(ret, r);
+}
+
+static void w_drop_target(void *inst, gd_args *a, gd_var *ret)
+{
+    UI;
+    int cap = I(2) > 0 ? I(2) : 1;
+    uint8_t *buf = malloc((size_t)cap + 1);
+    if (!buf) return;
+    int n = goome_ui_drop_target(u, S(0), buf, cap);
+    if (n > 0) {
+        gd.destroy(ret);
+        if (B(1)) {
+            buf[n] = 0;
+            gd_var_cstr(ret, (char *)buf);
+        } else {
+            uint8_t *dst;
+            gd_bytes_var(ret, n, &dst);
+            if (dst) memcpy(dst, buf, (size_t)n);
+        }
+    }
+    free(buf);
 }
 
 static goome_skin *skin_of(goome_theme *t, int kind)
@@ -1322,6 +1400,15 @@ static void d_rect(void *inst, gd_args *a, gd_var *ret)
     else goome_draw_rrect(c, r.x, r.y, r.w, r.h, radii_of(a->v[2]), col(a, 1));
 }
 
+static void d_image(void *inst, gd_args *a, gd_var *ret)
+{
+    DRAW;
+    const goome_bitmap *bm = bitmap_of(ui, a->v[0]);
+    if (!bm) return;
+    gd_rect2 r = box(a, 1);
+    goome_draw_bitmap(c, bm, r.x, r.y, r.w, r.h, radii_of(a->v[3]), argb_of(gd_as_color(a->v[2])));
+}
+
 static void d_outline(void *inst, gd_args *a, gd_var *ret)
 {
     DRAW;
@@ -1544,6 +1631,8 @@ static gd_method methods[] = {
     M("heading", text_heading, T_VOID, STR("text")),
     M("wrapped", text_wrapped, T_VOID, STR("text")),
     M("button", w_button, T_BOOL, STR("label")),
+    M("image", w_image, T_VOID, ARG("image", T_NIL), FLTD("width", "0"), FLTD("height", "0"), FLTD("radius", "0")),
+    M("image_button", w_image_button, T_BOOL, STR("id"), ARG("image", T_NIL), FLTD("width", "0"), FLTD("height", "0")),
     M("checkbox", w_checkbox, T_BOOL, STR("label"), BOOL("value")),
     M("toggle", w_toggle, T_BOOL, STR("label"), BOOL("value")),
     M("radio", w_radio, T_INT, STR("label"), INT("value"), INT("option")),
@@ -1562,6 +1651,8 @@ static gd_method methods[] = {
     M("progress", w_progress, T_VOID, FLT("fraction"), STRD("text", "")),
     M("color", w_color, T_COLOR, STR("label"), ARG("color", T_COLOR)),
     M("tooltip", w_tooltip, T_VOID, STR("text")),
+    M("drag_source", w_drag_source, T_BOOL, STR("type"), ARG("data", T_NIL)),
+    M("drop_target", w_drop_target, T_NIL, STR("type"), BOOLD("as_text", "false"), INTD("max_size", "65536")),
     M0("hovered", w_hovered, T_BOOL),
     M0("focused", w_focused, T_BOOL),
     M0("set_focus", w_set_focus, T_VOID),
@@ -1649,6 +1740,7 @@ static gd_method methods[] = {
     M("store", w_store, T_DOUBLES, STR("id"), INT("count")),
     M("store_set", w_store_set, T_VOID, STR("id"), ARG("values", T_DOUBLES)),
     M("draw_rect", d_rect, T_VOID, ARG("rect", T_RECT2), ARG("color", T_COLOR), ARGD("radius", T_NIL, "")),
+    M("draw_image", d_image, T_VOID, ARG("image", T_NIL), ARG("rect", T_RECT2), ARGD("tint", T_COLOR, "1,1,1,1"), ARGD("radius", T_NIL, "")),
     M("draw_outline", d_outline, T_VOID, ARG("rect", T_RECT2), ARG("color", T_COLOR), FLTD("width", "1"), ARGD("radius", T_NIL, "")),
     M("draw_gradient", d_gradient, T_VOID, ARG("rect", T_RECT2), ARG("from", T_COLOR), ARG("to", T_COLOR), ARGD("radius", T_NIL, ""), BOOLD("sideways", "false")),
     M("draw_shadow", d_shadow, T_VOID, ARG("rect", T_RECT2), ARG("color", T_COLOR), FLTD("radius", "0"), FLTD("blur", "8")),
@@ -1812,6 +1904,8 @@ static const gd_const consts[] = {
     {GOOME_PRESET_MINT, "PRESET_MINT", "Preset"},
     {GOOME_PRESET_HIGH_CONTRAST, "PRESET_HIGH_CONTRAST", "Preset"},
     {GOOME_PRESET_ROSE, "PRESET_ROSE", "Preset"},
+    {GOOME_PRESET_SKY, "PRESET_SKY", "Preset"},
+    {GOOME_PRESET_COUNT, "PRESET_COUNT", "Preset"},
     {GOOME_INPUT_PASSWORD, "INPUT_PASSWORD", "InputFlags"},
     {GOOME_INPUT_READONLY, "INPUT_READONLY", "InputFlags"},
     {GOOME_INPUT_NUMBER, "INPUT_NUMBER", "InputFlags"},

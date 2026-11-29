@@ -272,6 +272,71 @@ func custom_widgets() -> void:
 	check(view.x_moved.distance_to(Vector2(30, 0)) < 0.01, "DRAG_X alone only moves sideways (%s)" % view.x_moved)
 	check(view.x_drag.y == 0 and absf(view.x_drag.x - 30) < 0.01, "and drag_y stays 0 (%s)" % view.x_drag)
 
+	var pp: Dictionary = view.pic_plain
+	var pr: Dictionary = view.pic_round
+	var pt: Dictionary = view.pic_tint
+	var pimg: Image = plain
+	var pic_c := Vector2i(int(pp.x) + 20, int(pp.y) + 15)
+	check(red(pimg.get_pixel(pic_c.x, pic_c.y)) and red(pimg.get_pixel(int(pp.x), int(pp.y))), "draw_image filled the box with the Image")
+	check(pimg.get_pixel(int(pp.x) + 40, int(pp.y) + 15).a < 0.1, "and stayed inside it")
+	check(red(pimg.get_pixel(int(pr.x) + 20, int(pr.y) + 15)) and pimg.get_pixel(int(pr.x), int(pr.y)).a < 0.1, "a radius rounds the corners of draw_image")
+	var tinted := pimg.get_pixel(int(pt.x) + 20, int(pt.y) + 15)
+	check(tinted.r < 0.1 and tinted.g < 0.1 and tinted.a > 0.9, "the tint multiplies the pixels (%s)" % tinted)
+	var mk: Dictionary = view.marker
+	var img_at := Vector2(mk.x + 1 + view.gap, mk.y)
+	check(red(pimg.get_pixel(int(img_at.x) + 20, int(img_at.y) + 15)), "image drew the Image where the layout put it")
+	var pb := Vector2(img_at.x + 40 + view.gap + 21, mk.y + 15)
+	check(red(pimg.get_pixel(int(pb.x), int(pb.y))), "image_button shows the Image")
+	check(view.picture_clicks == 0, "no image_button click yet")
+	click(pb)
+	await frames(3)
+	check(view.picture_clicks == 1, "image_button click reached gdscript (%d)" % view.picture_clicks)
+	click(away)
+	await frames(2)
+	check(view.picture_clicks == 1, "clicking away left it alone")
+
+	var st: Dictionary = view.source_text
+	var tt: Dictionary = view.target_text
+	var from := Vector2(st.x + 45, st.y + 15)
+	var to := Vector2(tt.x + 45, tt.y + 15)
+	press(from, true)
+	await frames(2)
+	for i in 6:
+		move(from.lerp(to, (i + 1) / 6.0))
+		await frames(2)
+	check(view.carrying, "drag_source says its being dragged")
+	check(view.got_text == null, "nothing dropped while the mouse is still down")
+	press(to, false)
+	await frames(3)
+	check(view.got_text is String and view.got_text == "hello there", "drop_target gave back the String (%s)" % [view.got_text])
+	check(view.got_bytes == null and view.got_wrong == null, "other types didnt take that drop")
+	await frames(3)
+	check(not view.carrying, "dragging stopped after the drop")
+
+	var sb: Dictionary = view.source_bytes
+	var tb: Dictionary = view.target_bytes
+	from = Vector2(sb.x + 45, sb.y + 15)
+	to = Vector2(tb.x + 45, tb.y + 15)
+	press(from, true)
+	await frames(2)
+	for i in 6:
+		move(from.lerp(to, (i + 1) / 6.0))
+		await frames(2)
+	press(to, false)
+	await frames(3)
+	check(view.got_bytes is PackedByteArray and view.got_bytes == PackedByteArray([1, 2, 3, 0, 255]), "drop_target gave back the PackedByteArray (%s)" % [view.got_bytes])
+
+	var off_from := Vector2(st.x + 45, st.y + 15)
+	view.got_text = null
+	press(off_from, true)
+	await frames(2)
+	for i in 6:
+		move(off_from.lerp(away, (i + 1) / 6.0))
+		await frames(2)
+	press(away, false)
+	await frames(3)
+	check(view.got_text == null, "dropping next to the target gave nothing")
+
 	var kb: Dictionary = view.knob
 	click(Vector2(kb.x + 30, kb.y + 30))
 	await frames(3)
@@ -412,7 +477,7 @@ func input_run(flags: int, text: String, hint: String, focus: bool, keys: Array)
 
 func anything() -> void:
 	check(GoomeUI.S_FOCUS == 18 and GoomeUI.S_DIM == 27 and GoomeUI.S_CHECK_SIZE == 28 and GoomeUI.S_TOAST_FADE_MS == 71, "new style constants match goome.h")
-	check(GoomeUI.PRESET_ROSE == 6 and GoomeUI.INPUT_ENTER_RETURNS == 16 and GoomeUI.ACT_DOC_END == 11 and GoomeUI.CUR_CUSTOM_XY == 11 and GoomeUI.EASE_BACK == 4 and GoomeUI.ALIGN_RIGHT == 3, "preset, input, action, cursor, ease and align constants match goome.h")
+	check(GoomeUI.PRESET_ROSE == 6 and GoomeUI.PRESET_SKY == 7 and GoomeUI.PRESET_COUNT == 8 and GoomeUI.INPUT_ENTER_RETURNS == 16 and GoomeUI.ACT_DOC_END == 11 and GoomeUI.CUR_CUSTOM_XY == 11 and GoomeUI.EASE_BACK == 4 and GoomeUI.ALIGN_RIGHT == 3, "preset, input, action, cursor, ease and align constants match goome.h")
 	var v := await fresh_any("kit")
 	var ui: GoomeUI = v.get_ui()
 	await frames(8)
@@ -428,6 +493,11 @@ func anything() -> void:
 		var h := argb_fnv(v.get_image())
 		got.append(h)
 		all = ((all ^ h.hex_to_int()) * 16777619) & 0xFFFFFFFF
+	v.preset = GoomeUI.PRESET_SKY
+	await frames(8)
+	var sky := argb_fnv(v.get_image())
+	check(not got.has(sky), "sky renders differently from every other preset (%s)" % sky)
+	check(not ui.theme_preset(GoomeUI.PRESET_COUNT), "the preset count is not a preset")
 	v.preset = -1
 	for i in 4:
 		v.make = i

@@ -4,7 +4,7 @@ const RETRO := 0
 const SOFT := 1
 const HUD := 2
 const DENSE := 3
-const STARTS := ["theme_make", "Dark", "Light", "Midnight", "Paper", "Mint", "High contrast", "Rose"]
+const STARTS := ["theme_make", "Dark", "Light", "Midnight", "Paper", "Mint", "High contrast", "Rose", "Sky"]
 const CODE := ["ui.theme_make(Color(\"8b5cf6\"), true, 12)", "ui.push_theme_make(Color(\"8b5cf6\"), true, 12)", "ui.push_preset(GoomeUI.PRESET_MIDNIGHT)"]
 const NAMES := ["guest_01", "Mia", "NOVA-7", "render_pass_b", "sev"]
 
@@ -249,7 +249,7 @@ func simple(ui: GoomeUI, r: Rect2) -> void:
 		ui.pop(3)
 		ui.separator()
 		ui.label("every preset, same widgets")
-		for i in GoomeUI.PRESET_ROSE + 1:
+		for i in GoomeUI.PRESET_SKY + 1:
 			ui.push_preset(i)
 			ui.push_id(STARTS[i + 1])
 			ui.row(3)
